@@ -14,7 +14,7 @@ export const signingCertificate = sdk.setupOnInit(async (effects) => {
     effects,
     { imageId: 'documenso' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'startos',
+      volume: sdk.volumes.startos,
       subpath: null,
       mountpoint: volumeMount,
       readonly: false,
