@@ -1,13 +1,17 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '2.22.0:0',
+  version: '2.22.0:1',
   releaseNotes: {
-    en_US: 'Initial release for StartOS',
-    es_ES: 'Lanzamiento inicial para StartOS',
-    de_DE: 'Erstveröffentlichung für StartOS',
-    pl_PL: 'Pierwsze wydanie dla StartOS',
-    fr_FR: 'Version initiale pour StartOS',
+    en_US: 'Fixed a hang that could keep Documenso from starting or stopping.',
+    es_ES:
+      'Se corrigió un bloqueo que podía impedir el inicio o la detención de Documenso.',
+    de_DE:
+      'Behebt einen Fehler, durch den Documenso beim Starten oder Stoppen hängen bleiben konnte.',
+    pl_PL:
+      'Naprawiono błąd, który mógł powodować zawieszanie się Documenso podczas uruchamiania lub zatrzymywania.',
+    fr_FR:
+      'Correction d’un blocage qui pouvait empêcher le démarrage ou l’arrêt de Documenso.',
   },
   migrations: {
     up: async ({ effects }) => {},

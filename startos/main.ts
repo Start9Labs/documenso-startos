@@ -93,7 +93,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     effects,
     { imageId: 'postgres' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'db',
+      volume: sdk.volumes.db,
       subpath: null,
       mountpoint: postgresMount,
       readonly: false,
@@ -105,7 +105,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     effects,
     { imageId: 'documenso' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'startos',
+      volume: sdk.volumes.startos,
       subpath: signingSubpath,
       mountpoint: signingMount,
       readonly: true,
@@ -126,16 +126,19 @@ export const main = sdk.setupMain(async ({ effects }) => {
       },
       ready: {
         display: i18n('Database'),
-        fn: async () => {
-          const { exitCode } = await postgresSub.exec([
-            'pg_isready',
-            '-U',
-            postgresUser,
-            '-d',
-            postgresDb,
-            '-h',
-            '127.0.0.1',
-          ])
+        fn: async (signal) => {
+          const { exitCode } = await postgresSub.exec(
+            [
+              'pg_isready',
+              '-U',
+              postgresUser,
+              '-d',
+              postgresDb,
+              '-h',
+              '127.0.0.1',
+            ],
+            { abort: signal },
+          )
           return exitCode === 0
             ? { result: 'success', message: i18n('The database is ready') }
             : { result: 'starting', message: i18n('Waiting for the database') }
