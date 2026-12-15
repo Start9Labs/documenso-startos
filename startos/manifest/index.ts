@@ -2,7 +2,7 @@ import { setupManifest } from '@start9labs/start-sdk'
 import { long, short } from './i18n'
 
 const documensoImage = 'documenso/documenso'
-const documensoVersion = 'v2.22.0'
+const documensoVersion = 'v2.23.1'
 
 export const manifest = setupManifest({
   id: 'documenso',
