@@ -56,7 +56,7 @@ All Documenso data, uploaded and signed PDFs included, lives in PostgreSQL. Docu
 `store.json` on the `startos` volume is the only file model. It holds StartOS-side state, not Documenso configuration:
 
 - **Generated once at install and never rewritten:** the PostgreSQL password, `NEXTAUTH_SECRET`, both `NEXT_PRIVATE_ENCRYPTION_*` keys, and the signing-certificate passphrase. Changing the encryption keys makes data Documenso encrypted unreadable; changing the passphrase makes `cert.p12` unusable.
-- **Written by actions:** `primaryUrl`, `smtp`, `signupsEnabled`, and `pendingAdmin` (an email, name and bcrypt hash waiting to be applied).
+- **Written by actions:** `primaryUrl`, `smtp`, `signupsEnabled`, `connectedApps`, and `pendingAdmin` (an email, name and bcrypt hash waiting to be applied).
 - **Written by the service:** `adminEmail`, once a pending admin has been applied.
 
 Documenso is configured entirely through environment variables that `main.ts` derives from `store.json` on every start, so nothing in Documenso's own configuration survives a hand edit. `cert.p12` is created only when absent: replacing it with your own PKCS#12 file works as long as it uses the stored passphrase.
@@ -113,8 +113,8 @@ Outbound: SMTP to the configured mail server, and webhooks users configure. Tele
 
 **Connect an App** (`connect-app`, hidden)
 
-- **When:** a service on this server raises it as a task, with its package ID, its name and an API key it generated (`connectAppTask` in `startos/actions/connectApp.ts`).
-- **Changes:** adds an API token named after the service to the chosen team, acting as its organisation's owner. Only the key's SHA-512 is stored, as Documenso does. Needs Documenso running; no restart.
+- **When:** a service on this server raises it as a task, with its package ID, its name and the SHA-512 of an API key it generated, never the key (`connectAppTask` in `startos/actions/connectApp.ts`).
+- **Changes:** adds an API token named after the service to the chosen team, acting as its organisation's owner. The SHA-512 is what Documenso stores for any token, and is kept under `connectedApps` in `store.json` to know the token again. Needs Documenso running; no restart.
 - **Repeat safety:** safe. It replaces that service's earlier token. Nothing removes the token when the service is uninstalled; delete it under the team's **API Tokens**.
 
 ## Tasks

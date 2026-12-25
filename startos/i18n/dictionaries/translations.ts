@@ -42,6 +42,7 @@ export default {
     37: 'El servicio podrá leer y modificar los documentos y plantillas del equipo mediante la API de Documenso.',
     38: 'Equipo',
     39: 'El equipo con cuyos documentos y plantillas trabaja el servicio.',
+    40: 'Otra aplicación ya usa esta clave.',
   },
   de_DE: {
     0: 'Starte Documenso!',
@@ -84,6 +85,7 @@ export default {
     37: 'Der Dienst kann über die API von Documenso die Dokumente und Vorlagen des Teams lesen und ändern.',
     38: 'Team',
     39: 'Das Team, mit dessen Dokumenten und Vorlagen der Dienst arbeitet.',
+    40: 'Eine andere App verwendet diesen Schlüssel bereits.',
   },
   pl_PL: {
     0: 'Uruchamianie Documenso!',
@@ -126,6 +128,7 @@ export default {
     37: 'Usługa będzie mogła odczytywać i zmieniać dokumenty i szablony zespołu przez API Documenso.',
     38: 'Zespół',
     39: 'Zespół, z którego dokumentami i szablonami pracuje usługa.',
+    40: 'Inna aplikacja już używa tego klucza.',
   },
   fr_FR: {
     0: 'Démarrage de Documenso !',
@@ -168,5 +171,6 @@ export default {
     37: 'Le service pourra lire et modifier les documents et modèles de l’équipe via l’API de Documenso.',
     38: 'Équipe',
     39: 'L’équipe dont le service utilise les documents et les modèles.',
+    40: 'Une autre application utilise déjà cette clé.',
   },
 } satisfies Record<string, LangDict>
