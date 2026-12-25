@@ -22,8 +22,6 @@ const shape = z.looseObject({
     .nullable()
     .catch(null),
   signupsEnabled: z.boolean().catch(false),
-  /** SHA-512 of the API tokens given to each service, by package ID: one, unless a change was interrupted. */
-  connectedApps: z.record(z.string(), z.array(z.string())).catch({}),
 })
 
 export const storeJson = FileHelper.json(

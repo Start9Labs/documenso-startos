@@ -48,7 +48,6 @@ const dict = {
   'The service will be able to read and change the team’s documents and templates through Documenso’s API.': 37,
   Team: 38,
   'The team whose documents and templates the service works with.': 39,
-  'Another app already uses this key.': 40,
 } as const
 
 /**

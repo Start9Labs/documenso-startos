@@ -34,18 +34,18 @@ prisma.team
   .catch((e) => { console.error(e); process.exit(1) })
 `
 
-// Documenso stores only a key's SHA-512, as its own token creation does.
+// Documenso stores only a key's SHA-512, and the token's name says which app it is for.
 const connectScript = `
 const { PrismaClient } = require('@prisma/client')
 const prisma = new PrismaClient()
-const { TOKEN_NAME: name, DIGEST: token, REPLACED, TEAM_ID } = process.env
+const { TOKEN_NAME: name, DIGEST: token, TEAM_ID } = process.env
 prisma
   .$transaction(async (tx) => {
     const team = await tx.team.findFirstOrThrow({
       where: { id: Number(TEAM_ID), ...${eligibleTeams} },
       select: { id: true, organisation: { select: { ownerUserId: true } } },
     })
-    await tx.apiToken.deleteMany({ where: { token: { in: REPLACED.split(',') } } })
+    await tx.apiToken.deleteMany({ where: { name } })
     await tx.apiToken.create({
       data: { name, token, teamId: team.id, userId: team.organisation.ownerUserId },
     })
@@ -86,58 +86,24 @@ const teamRows = z.array(
   }),
 )
 
-const lockedRequest = i18n('Keep the value supplied by the requesting service.')
-
-const prefilled = (prefill: unknown) =>
-  z
-    .looseObject({
-      packageId: z.string().optional(),
-      digest: z.string().optional(),
-    })
-    .catch({})
-    .parse(prefill ?? {})
-
 const digestValidator = z.string().regex(/^[0-9a-f]{128}$/)
-
-const inputSpec = InputSpec.of({
-  packageId: Value.dynamicHidden(({ prefill }) =>
-    z
-      .string()
-      .min(1)
-      .refine((id) => id === prefilled(prefill).packageId, lockedRequest),
-  ),
-  name: Value.text({
-    name: i18n('App'),
-    description: i18n('The service on this server that asks for access.'),
-    required: true,
-    default: null,
-    maxLength: 50,
-  }),
-  digest: Value.dynamicHidden(({ prefill }) =>
-    digestValidator.refine(
-      (digest) => digest === prefilled(prefill).digest,
-      lockedRequest,
-    ),
-  ),
-  team: Value.dynamicSelect(async ({ effects }) => {
-    const teams = teamRows.parse(
-      JSON.parse(await runScript(effects, listTeamsScript)),
-    )
-    return {
-      name: i18n('Team'),
-      description: i18n(
-        'The team whose documents and templates the service works with.',
-      ),
-      default: teams.length === 1 ? String(teams[0].id) : null,
-      values: Object.fromEntries(
-        teams.map(({ id, name, organisation }) => [
-          String(id),
-          `${name} (${organisation.name}, ${organisation.owner.email}, ID ${id})`,
-        ]),
-      ),
-    }
-  }),
+const request = z.object({
+  packageId: z.string().min(1),
+  digest: digestValidator,
 })
+
+/** Names installed services by title and ID, and others by ID. */
+const appNames = async (effects: T.Effects, ids: string[]) =>
+  Object.fromEntries(
+    await Promise.all(
+      ids.map(async (id) => {
+        const title = await sdk
+          .getServiceManifest(effects, id, (m) => m?.title)
+          .once()
+        return [id, title ? `${title} (${id})` : id] as const
+      }),
+    ),
+  )
 
 export const connectApp = sdk.Action.withInput(
   'connect-app',
@@ -156,45 +122,65 @@ export const connectApp = sdk.Action.withInput(
     access: 'user',
   }),
 
-  inputSpec,
+  InputSpec.of({
+    packageId: Value.dynamicSelect(async ({ effects, prefill }) => {
+      const id = request.safeParse(prefill).data?.packageId
+      return {
+        name: i18n('App'),
+        description: i18n('The service on this server that asks for access.'),
+        default: id ?? null,
+        values: id ? await appNames(effects, [id]) : {},
+      }
+    }),
+    digest: Value.dynamicHidden(({ prefill }) =>
+      digestValidator.refine(
+        (digest) => digest === request.safeParse(prefill).data?.digest,
+        i18n('Keep the value supplied by the requesting service.'),
+      ),
+    ),
+    team: Value.dynamicSelect(async ({ effects }) => {
+      const teams = teamRows.parse(
+        JSON.parse(await runScript(effects, listTeamsScript)),
+      )
+      return {
+        name: i18n('Team'),
+        description: i18n(
+          'The team whose documents and templates the service works with.',
+        ),
+        default: teams.length === 1 ? String(teams[0].id) : null,
+        values: Object.fromEntries(
+          teams.map(({ id, name, organisation }) => [
+            String(id),
+            `${name} (${organisation.name}, ${organisation.owner.email}, ID ${id})`,
+          ]),
+        ),
+      }
+    }),
+  }),
 
   async ({ prefill }) => prefill ?? null,
 
-  async ({ effects, input: { packageId, name, digest, team } }) => {
-    const apps = (await storeJson.read((s) => s.connectedApps).once()) ?? {}
-    if (
-      Object.entries(apps).some(
-        ([id, digests]) => id !== packageId && digests.includes(digest),
-      )
-    )
-      throw new Error(i18n('Another app already uses this key.'))
-    const digests = [...new Set([...(apps[packageId] ?? []), digest])]
-    // Recorded before the token exists, so an interrupted run never leaves one unaccounted for.
-    await storeJson.merge(effects, { connectedApps: { [packageId]: digests } })
+  async ({ effects, input: { packageId, digest, team } }) => {
     await runScript(effects, connectScript, {
-      TOKEN_NAME: name,
+      TOKEN_NAME: `startos-app:${packageId}`,
       DIGEST: digest,
-      REPLACED: digests.join(','),
       TEAM_ID: team,
-    })
-    await storeJson.merge(effects, {
-      connectedApps: { [packageId]: [digest] },
     })
     return null
   },
 )
 
 /** One-shot task options for a service on this server that asks for API access with a long random key it generated. The task carries only the key's digest. */
-export function connectAppTask(
-  packageId: T.PackageId,
-  { name, key }: { name: string; key: string },
-) {
-  const digest = createHash('sha512').update(key).digest('hex')
+export function connectAppTask(packageId: T.PackageId, key: string) {
+  const reference = {
+    packageId,
+    digest: createHash('sha512').update(key).digest('hex'),
+  }
   return {
     input: {
       kind: 'partial' as const,
-      set: { name, packageId, digest },
-      accept: [{ packageId, digest }],
+      set: reference,
+      accept: [reference],
     },
     when: { condition: 'input-not-matches' as const, once: true },
   }
