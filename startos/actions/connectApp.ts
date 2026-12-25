@@ -45,10 +45,9 @@ prisma
       where: { id: Number(TEAM_ID), ...${eligibleTeams} },
       select: { id: true, organisation: { select: { ownerUserId: true } } },
     })
-    await tx.apiToken.deleteMany({ where: { name } })
-    await tx.apiToken.create({
-      data: { name, token, teamId: team.id, userId: team.organisation.ownerUserId },
-    })
+    const data = { name, teamId: team.id, userId: team.organisation.ownerUserId }
+    const { count } = await tx.apiToken.updateMany({ where: { token, name }, data })
+    if (!count) await tx.apiToken.create({ data: { ...data, token } })
   })
   .finally(() => prisma.$disconnect())
   .catch((e) => { console.error(e); process.exit(1) })
@@ -114,7 +113,7 @@ export const connectApp = sdk.Action.withInput(
       'Give another service on this server access to Documenso’s API, with a key that service generated.',
     ),
     warning: i18n(
-      'The service will be able to read and change the team’s documents and templates through Documenso’s API. A key it already has is replaced.',
+      'The service will be able to read and change the team’s documents and templates through Documenso’s API.',
     ),
     allowedStatuses: 'only-running',
     group: null,
