@@ -115,7 +115,7 @@ Outbound: SMTP to the configured mail server, and webhooks users configure. Tele
 
 - **When:** a service on this server raises it as a task, with its package ID and the SHA-512 of an API key it generated, never the key (`connectAppTask` in `startos/actions/connectApp.ts`).
 - **Changes:** adds an API token named `startos-app:<package ID>` to the chosen team, acting as its organisation's owner. The SHA-512 is what Documenso stores for any token. Needs Documenso running; no restart.
-- **Repeat safety:** safe. It replaces the token of that name, in one transaction. Nothing removes it when the service is uninstalled; delete it under the team's **API Tokens**.
+- **Repeat safety:** safe. It replaces any token of that name, in one transaction, so don't give a token of your own a `startos-app:` name. Nothing removes it when the service is uninstalled; delete it under the team's **API Tokens**.
 
 ## Tasks
 

@@ -45,9 +45,10 @@ const dict = {
   'The service on this server that asks for access.': 34,
   'Connect an App': 35,
   'Give another service on this server access to Documenso’s API, with a key that service generated.': 36,
-  'The service will be able to read and change the team’s documents and templates through Documenso’s API.': 37,
+  'The service will be able to read and change the team’s documents and templates through Documenso’s API. A key it already has is replaced.': 37,
   Team: 38,
   'The team whose documents and templates the service works with.': 39,
+  'This service is no longer installed.': 40,
 } as const
 
 /**
