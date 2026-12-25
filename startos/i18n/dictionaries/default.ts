@@ -39,6 +39,15 @@ const dict = {
   'Stop anyone who can reach Documenso from creating an account. Admins can still add users from the admin panel.': 29,
   'Let anyone who can reach Documenso create an account. Admins can add users from the admin panel without this.': 30,
   'Anyone who can reach this Documenso server can create an account and send documents from it.': 31,
+  // actions/connectApp.ts
+  'Keep the value supplied by the requesting service.': 32,
+  App: 33,
+  'The service on this server that asks for access.': 34,
+  'Connect an App': 35,
+  'Give another service on this server access to Documenso’s API, with a key that service generated.': 36,
+  'The service will be able to read and change the team’s documents and templates through Documenso’s API.': 37,
+  Team: 38,
+  'The team whose documents and templates the service works with.': 39,
 } as const
 
 /**

@@ -38,6 +38,8 @@ If SMTP is not set up, choose **None** instead of **Email** when you send a docu
 - **Configure SMTP** — how Documenso sends email.
 - **Enable Signups** / **Disable Signups** — whether anyone who can reach Documenso can create an account. Signups start disabled.
 
+Another service on this server that uses Documenso, such as StartEquity, puts a **Connect an App** task on this page. Run it and pick the team whose templates it should use: the service gets its own API token, with nothing to copy.
+
 ### Webhooks
 
 Webhooks you add in Documenso are sent from your server. If you publish Documenso through a tunnel to keep your home IP private, send its outbound traffic through that tunnel too, or the webhook receivers will see your home IP. If you use the tunnel for another reason, you have nothing to change.

@@ -8,4 +8,4 @@ bare clone with no workspace, the full guide is at <https://docs.start9.com/pack
 
 ## This repo
 
-- `applyAdminScript` (`startos/main.ts`) runs inside the upstream image against its Prisma client and signup route; re-test **Set Admin Credentials** on a box after every upstream bump.
+- `applyAdminScript` (`startos/main.ts`) runs inside the upstream image against its Prisma client and signup route; re-test **Set Admin Credentials** on a box after every upstream bump. The scripts in `startos/actions/connectApp.ts` write its `ApiToken` table the same way.
