@@ -111,6 +111,12 @@ Outbound: SMTP to the configured mail server, and webhooks users configure. Tele
 - **Changes:** `NEXT_PUBLIC_DISABLE_SIGNUP`. Restarts Documenso.
 - **Repeat safety:** each run flips the setting.
 
+**Connect an App** (`connect-app`, hidden)
+
+- **When:** a service on this server raises it as a task, with its package ID and the SHA-512 of an API key it generated, never the key (`connectAppTask` in `startos/actions/connectApp.ts`).
+- **Changes:** adds an API token named `startos-app:<package ID>` to the chosen team, acting as its organisation's owner. The SHA-512 is what Documenso stores for any token. Needs Documenso running; no restart.
+- **Repeat safety:** safe. The same key updates its own token, for example to another team. A new key gets a token of its own, and nothing here ever deletes one: delete an earlier one, or that of an uninstalled service, under the team's **API Tokens**.
+
 ## Tasks
 
 | Task                    | Severity    | Raised when                                                                    | Cleared by                                                                                                                      |
@@ -190,6 +196,7 @@ actions:
   - set-primary-url
   - manage-smtp
   - toggle-signups
+  - connect-app # hidden; raised as a task by services that use the API
 tasks:
   - { action: set-admin-credentials, severity: critical }
   - { action: set-primary-url, severity: important }
